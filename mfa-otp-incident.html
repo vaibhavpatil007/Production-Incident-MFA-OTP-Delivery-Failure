@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Production Incident — MFA OTP Delivery Failure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============ ICONS ============ */
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/></symbol>
+    <symbol id="i-api" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="5" rx="1"/><rect x="4" y="10.5" width="16" height="5" rx="1"/><rect x="4" y="17" width="16" height="3" rx="1"/><circle cx="7" cy="6.5" r=".6" fill="currentColor" stroke="none"/><circle cx="7" cy="13" r=".6" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6"/><path d="M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="16" rx="1"/><rect x="9.5" y="4" width="6" height="16" rx="1"/><rect x="16" y="4" width="5" height="16" rx="1"/></symbol>
+    <symbol id="i-worker" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.3"/><path d="M12 3v2.4M12 18.6V21M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M3 12h2.4M18.6 12H21M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="1.6"/><path d="M4 6.5l8 6.5 8-6.5"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.2 4.2 0 0 1-.6-8.35A5 5 0 0 1 16 8.6 3.8 3.8 0 0 1 17 16"/><path d="M6.4 17.9H17"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.6-3 7.6-7 9-4-1.4-7-4.4-7-9V6l7-3z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 4 1.4 5.4 1.4 5.4H4.6S6 14 6 10z"/><path d="M10 18.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M11 20V4M18 20v-7"/><path d="M2.5 20h19"/></symbol>
+    <symbol id="i-dns" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8M12 3.6c2.4 2.3 3.6 5.3 3.6 8.4s-1.2 6.1-3.6 8.4c-2.4-2.3-3.6-5.3-3.6-8.4S9.6 5.9 12 3.6z"/></symbol>
+    <symbol id="i-firewall" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="1.4"/><path d="M3.5 9.4h17M3.5 14.8h17M9 4v5.4M15 9.4v5.4M9 14.8V20"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="1.6"/><path d="M6.5 9.5l3.4 3-3.4 3M12 15.5h5.5"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4"/><path d="M11 12.5L19 4.5M16.2 7.3l2.3 2.3M13.6 9.9l1.9 1.9"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.8l5 5L19.5 6.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-balancer" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="4" rx="1"/><circle cx="7.5" cy="12" r=".8" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r=".8" fill="currentColor" stroke="none"/><circle cx="16.5" cy="12" r=".8" fill="currentColor" stroke="none"/><path d="M12 10V5M7 5h10M6 19h5M13 19h5M6 19l1-3M18 19l-1-3"/></symbol>
+    <symbol id="i-outbox" viewBox="0 0 24 24"><path d="M4 13V6.5a1.5 1.5 0 0 1 1.5-1.5h13A1.5 1.5 0 0 1 20 6.5V13"/><path d="M4 13l3.6 4h8.8l3.6-4"/><path d="M4 13h5.2l1 2h3.6l1-2H20"/></symbol>
+  </defs>
+</svg>
+
+<div class="rail" id="rail"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="topbar-title">MFA·OTP / INCIDENT&nbsp;TIMELINE</span>
+    <span class="topbar-count"><span id="sceneNow">00</span> / <span id="sceneTotal">20</span></span>
+  </div>
+  <div class="topbar-progress"><div class="topbar-progress-bar" id="progressBar"></div></div>
+</header>
+
+<main id="deck">
+
+<!-- ============ HERO ============ -->
+<section class="scene hero" data-title="Start" id="s0">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag"><span class="dot dot-fail"></span> SEV-1 · AUTHENTICATION · EMAIL DELIVERY</div>
+    <h1>Production Incident<br><span class="accent-fail">MFA OTP Delivery Failure</span></h1>
+    <p class="hero-sub">A single self-hosted SMTP dependency took down one-time-password delivery for every user attempting multi-factor authentication. This is the incident, the investigation, and the redesign that followed.</p>
+    <div class="hero-scroll">Scroll to begin <span class="chev">↓</span></div>
+  </div>
+  <div class="hero-trace">
+    <div class="node node--sm"><svg class="icon"><use href="#i-user"/></svg><span>User</span></div>
+    <div class="connector-h"><span class="pulse"></span></div>
+    <div class="node node--sm"><svg class="icon"><use href="#i-api"/></svg><span>Auth API</span></div>
+    <div class="connector-h"><span class="pulse"></span></div>
+    <div class="node node--sm"><svg class="icon"><use href="#i-worker"/></svg><span>Generate OTP</span></div>
+    <div class="connector-h connector-fail"><span class="xbadge"><svg class="icon"><use href="#i-x"/></svg></span></div>
+    <div class="node node--sm node--fail"><svg class="icon"><use href="#i-mail"/></svg><span>SMTP</span></div>
+  </div>
+</section>
+
+<!-- ============ 01 INCIDENT STARTS ============ -->
+<section class="scene" data-title="Incident Starts" id="s1">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 01 / 20</span>
+    <h2>Incident Starts</h2>
+    <p class="scene-desc">The original architecture routes OTP delivery through a single, self-hosted SMTP server — reached synchronously, in the request path.</p>
+  </div>
+  <div class="diagram diagram-vertical">
+    <div class="node"><svg class="icon"><use href="#i-user"/></svg><span class="label">User</span></div>
+    <div class="connector-v"><span class="pulse"></span></div>
+    <div class="node"><svg class="icon"><use href="#i-api"/></svg><span class="label">Authentication API</span></div>
+    <div class="connector-v"><span class="pulse"></span></div>
+    <div class="node"><svg class="icon"><use href="#i-worker"/></svg><span class="label">Generate OTP</span></div>
+    <div class="connector-v connector-fail"><span class="xbadge"><svg class="icon"><use href="#i-x"/></svg></span></div>
+    <div class="node node--fail" id="smtpNode1"><svg class="icon"><use href="#i-mail"/></svg><span class="label">Self-Hosted SMTP</span></div>
+    <div class="status-banner status-fail delay-1">SMTP <strong>UNREACHABLE</strong></div>
+  </div>
+</section>
+
+<!-- ============ 02 USER REQUESTS OTP ============ -->
+<section class="scene" data-title="User Requests OTP" id="s2">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 02 / 20</span>
+    <h2>User Requests OTP</h2>
+    <p class="scene-desc">The authentication API receives the request and works through four steps before a response can be returned.</p>
+  </div>
+  <div class="scene-split">
+    <div class="diagram diagram-vertical diagram-compact">
+      <div class="node"><svg class="icon"><use href="#i-user"/></svg><span class="label">USER</span></div>
+      <div class="connector-v"><span class="pulse"></span><span class="connector-tag">POST /request-otp</span></div>
+      <div class="node node--accent"><svg class="icon"><use href="#i-api"/></svg><span class="label">AUTHENTICATION API</span></div>
+    </div>
+    <ol class="step-list">
+      <li><span class="step-num">1</span> Validate user</li>
+      <li><span class="step-num">2</span> Generate OTP</li>
+      <li><span class="step-num">3</span> Store OTP with TTL</li>
+      <li><span class="step-num">4</span> Send OTP through SMTP</li>
+    </ol>
+  </div>
+  <div class="badge-row">
+    <span class="badge badge-ok"><svg class="icon"><use href="#i-check"/></svg>OTP GENERATED</span>
+    <span class="badge badge-ok"><svg class="icon"><use href="#i-check"/></svg>OTP STORED</span>
+  </div>
+</section>
+
+<!-- ============ 03 SMTP FAILURE ============ -->
+<section class="scene" data-title="SMTP Failure" id="s3">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 03 / 20</span>
+    <h2>SMTP Failure</h2>
+    <p class="scene-desc">The request reaches out for an SMTP connection — and nothing answers.</p>
+  </div>
+  <div class="diagram diagram-vertical">
+    <div class="node node--accent"><svg class="icon"><use href="#i-api"/></svg><span class="label">Authentication API</span></div>
+    <div class="connector-v connector-fail"><span class="connector-tag">SMTP connection</span><span class="xbadge"><svg class="icon"><use href="#i-x"/></svg></span></div>
+    <div class="node node--fail shake"><svg class="icon"><use href="#i-mail"/></svg><span class="label">Self-Hosted SMTP</span><span class="sub">UNREACHABLE</span></div>
+  </div>
+  <div class="terminal-block delay-2">
+    <div class="terminal-line"><span class="prompt">✕</span> Connection timeout</div>
+    <div class="terminal-line"><span class="prompt">✕</span> Connection refused</div>
+    <div class="terminal-line"><span class="prompt">✕</span> SMTP service unavailable</div>
+  </div>
+</section>
+
+<!-- ============ 04 PRODUCTION IMPACT ============ -->
+<section class="scene" data-title="Production Impact" id="s4">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 04 / 20</span>
+    <h2>Production Impact</h2>
+    <p class="scene-desc">A single unreachable dependency cascades outward through the whole authentication path.</p>
+  </div>
+  <div class="card-grid">
+    <div class="impact-card"><svg class="icon icon-lg"><use href="#i-mail"/></svg><h3>OTP Email</h3><p>Not delivered</p></div>
+    <div class="impact-card"><svg class="icon icon-lg"><use href="#i-user"/></svg><h3>User</h3><p>Cannot complete MFA</p></div>
+    <div class="impact-card"><svg class="icon icon-lg"><use href="#i-api"/></svg><h3>API</h3><p>Waiting / timing out</p></div>
+    <div class="impact-card impact-card--warn"><svg class="icon icon-lg"><use href="#i-chart"/></svg><h3>Retry Load</h3><p>Increases</p></div>
+  </div>
+  <div class="cascade delay-2">
+    <span class="cascade-item cascade-fail">SMTP Failure</span>
+    <span class="cascade-arrow">↓</span>
+    <span class="cascade-item">Authentication API Impacted</span>
+    <span class="cascade-arrow">↓</span>
+    <span class="cascade-item cascade-warn">Users Impacted</span>
+  </div>
+</section>
+
+<!-- ============ 05 INVESTIGATION ============ -->
+<section class="scene" data-title="Incident Investigation" id="s5">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 05 / 20</span>
+    <h2>Incident Investigation</h2>
+    <p class="scene-desc">Working down the stack, layer by layer, to isolate where delivery is actually breaking.</p>
+  </div>
+  <div class="scene-split">
+    <div class="diagram diagram-vertical diagram-compact">
+      <div class="node node--sm"><span class="label">Application</span></div>
+      <div class="connector-v sm"><span class="pulse"></span></div>
+      <div class="node node--sm"><svg class="icon"><use href="#i-dns"/></svg><span class="label">DNS</span></div>
+      <div class="connector-v sm"><span class="pulse"></span></div>
+      <div class="node node--sm"><svg class="icon"><use href="#i-cloud"/></svg><span class="label">Network Connectivity</span></div>
+      <div class="connector-v sm"><span class="pulse"></span></div>
+      <div class="node node--sm"><svg class="icon"><use href="#i-firewall"/></svg><span class="label">Firewall</span></div>
+      <div class="connector-v sm"><span class="pulse"></span></div>
+      <div class="node node--sm"><span class="label">SMTP Port</span></div>
+      <div class="connector-v sm"><span class="pulse"></span></div>
+      <div class="node node--sm"><svg class="icon"><use href="#i-mail"/></svg><span class="label">SMTP Server</span></div>
+      <div class="connector-v sm connector-fail"><span class="xbadge"><svg class="icon"><use href="#i-x"/></svg></span></div>
+      <div class="node node--sm node--fail"><span class="label">SMTP Process</span></div>
+    </div>
+    <div class="terminal-block terminal-block--tall">
+      <div class="terminal-title"><svg class="icon"><use href="#i-terminal"/></svg>diagnostics</div>
+      <div class="terminal-line"><span class="prompt">$</span> nslookup smtp.internal</div>
+      <div class="terminal-line"><span class="prompt">$</span> nc -vz smtp.internal 587</div>
+      <div class="terminal-line"><span class="prompt">$</span> systemctl status smtp</div>
+      <div class="terminal-line terminal-line--result">SMTP SERVICE <span class="accent-fail">✕ DOWN</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 IMMEDIATE MITIGATION ============ -->
+<section class="scene" data-title="Immediate Mitigation" id="s6">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 06 / 20</span>
+    <h2>Immediate Mitigation</h2>
+    <p class="scene-desc">Before touching architecture, stop the failing dependency from taking the rest of the system down with it.</p>
+  </div>
+  <div class="pill-row">
+    <span class="pill pill-1">TIMEOUT</span>
+    <span class="pill-plus">+</span>
+    <span class="pill pill-2">CIRCUIT BREAKER</span>
+    <span class="pill-plus">+</span>
+    <span class="pill pill-3">RETRY WITH BACKOFF</span>
+  </div>
+  <div class="cascade delay-2">
+    <span class="cascade-item cascade-fail">SMTP Fails</span>
+    <span class="cascade-arrow">↓</span>
+    <span class="cascade-item">Don't wait indefinitely</span>
+    <span class="cascade-arrow">↓</span>
+    <span class="cascade-item">Stop hammering SMTP</span>
+    <span class="cascade-arrow">↓</span>
+    <span class="cascade-item cascade-ok">Retry controlled failures</span>
+  </div>
+  <div class="key-statement delay-3">Protect the authentication service from the failing dependency.</div>
+</section>
+
+<!-- ============ 07 ARCHITECTURAL PROBLEM ============ -->
+<section class="scene" data-title="The Architectural Problem" id="s7">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 07 / 20</span>
+    <h2>Identify the Architectural Problem</h2>
+    <p class="scene-desc">The old design ties authentication directly to email delivery, in the same request, on the same thread.</p>
+  </div>
+  <div class="diagram diagram-vertical">
+    <div class="node node--accent"><svg class="icon"><use href="#i-api"/></svg><span class="label">Auth Service</span></div>
+    <div class="connector-v connector-fail"><span class="connector-tag">synchronous</span><span class="xbadge"><svg class="icon"><use href="#i-x"/></svg></span></div>
+    <div class="node node--fail"><svg class="icon"><use href="#i-mail"/></svg><span class="label">SMTP</span></div>
+  </div>
+  <div class="problem-box delay-2">
+    <span class="problem-label">PROBLEM</span>
+    <div class="problem-items">
+      <span>Synchronous dependency</span>
+      <span class="pill-plus">+</span>
+      <span>Single point of failure</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 ARCHITECTURE REDESIGN ============ -->
+<section class="scene" data-title="Architecture Redesign" id="s8">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 08 / 20</span>
+    <h2>Architecture Redesign</h2>
+    <p class="scene-desc">A durable outbox and a message queue sit between authentication and email — decoupling the two entirely.</p>
+  </div>
+  <div class="diagram diagram-vertical">
+    <div class="node node--accent"><svg class="icon"><use href="#i-api"/></svg><span class="label">Auth Service</span></div>
+    <div class="connector-v"><span class="pulse"></span></div>
+    <div class="node node--purple"><svg class="icon"><use href="#i-outbox"/></svg><span class="label">Outbox</span></div>
+    <div class="connector-v"><span class="pulse pulse-purple"></span></div>
+    <div class="node node--purple"><svg class="icon"><use href="#i-queue"/></svg><span class="label">Message Queue</span></div>
+    <div class="connector-v"><span class="pulse pulse-purple"></span></div>
+    <div class="node"><svg class="icon"><use href="#i-worker"/></svg><span class="label">Email Worker</span></div>
+    <div class="connector-v"><span class="pulse"></span></div>
+    <div class="node node--ok"><svg class="icon"><use href="#i-mail"/></svg><span class="label">SMTP Layer</span></div>
+  </div>
+  <div class="key-statement delay-2">Email delivery should not block authentication.</div>
+</section>
+
+<!-- ============ 09 OTP GENERATION FLOW ============ -->
+<section class="scene" data-title="OTP Generation Flow" id="s9">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 09 / 20</span>
+    <h2>OTP Generation Flow</h2>
+    <p class="scene-desc">The API returns immediately once the request is accepted — it never waits on SMTP.</p>
+  </div>
+  <div class="scene-split">
+    <div class="diagram diagram-vertical diagram-compact">
+      <div class="node node--sm"><svg class="icon"><use href="#i-user"/></svg><span class="label">User</span></div>
+      <div class="connector-v sm"><span class="pulse"></span></div>
+      <div class="node node--sm node--accent"><svg class="icon"><use href="#i-api"/></svg><span class="label">Auth API</span></div>
+      <div class="connector-v sm"><span class="pulse"></span></div>
+      <div class="node node--sm"><span class="label">Generate OTP</span></div>
+      <div class="connector-v sm"><span class="pulse"></span></div>
+      <div class="node node--sm"><span class="label">Store OTP</span></div>
+      <div class="connector-v sm"><span class="pulse"></span></div>
+      <div class="node node--sm node--purple"><span class="label">Create Email Event</span></div>
+      <div class="connector-v sm"><span class="pulse"></span></div>
+      <div class="node node--sm node--ok"><span class="label">Return API Response</span></div>
+    </div>
+    <div class="side-flow">
+      <div class="status-banner status-ok">API RESPONSE <span class="arrow-down">↓</span> OTP DELIVERY REQUEST <strong>ACCEPTED</strong></div>
+      <div class="mini-chain delay-2">
+        <span>Email Event</span><span class="mini-arrow">↓</span>
+        <span>Message Queue</span><span class="mini-arrow">↓</span>
+        <span>Email Worker</span><span class="mini-arrow">↓</span>
+        <span>SMTP</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10 MESSAGE QUEUE ============ -->
+<section class="scene" data-title="Message Queue" id="s10">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 10 / 20</span>
+    <h2>Message Queue</h2>
+    <p class="scene-desc">SMTP goes down. The authentication API stays healthy — messages simply wait.</p>
+  </div>
+  <div class="queue-panel">
+    <div class="queue-label">MESSAGE QUEUE</div>
+    <div class="queue-boxes">
+      <div class="queue-box">OTP1</div>
+      <div class="queue-box">OTP2</div>
+      <div class="queue-box">OTP3</div>
+      <div class="queue-box">OTP4</div>
+    </div>
+    <div class="connector-v sm"><span class="pulse pulse-purple"></span></div>
+    <div class="node node--sm"><svg class="icon"><use href="#i-worker"/></svg><span class="label">Email Worker</span></div>
+    <div class="connector-v sm connector-fail"><span class="xbadge"><svg class="icon"><use href="#i-x"/></svg></span></div>
+    <div class="node node--sm node--fail"><span class="label">SMTP</span></div>
+  </div>
+  <blockquote class="quote-line delay-3">"Now SMTP is down, but my authentication API is still healthy. The messages are safely waiting in the queue."</blockquote>
+</section>
+
+<!-- ============ 11 RETRY MECHANISM ============ -->
+<section class="scene" data-title="Retry Mechanism" id="s11">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 11 / 20</span>
+    <h2>Retry Mechanism</h2>
+    <p class="scene-desc">Exponential backoff with jitter — each retry waits longer than the last so failure doesn't turn into a storm.</p>
+  </div>
+  <div class="backoff-row">
+    <div class="backoff-step"><span class="backoff-n">1</span><span class="backoff-t">5 sec</span></div>
+    <div class="backoff-step"><span class="backoff-n">2</span><span class="backoff-t">30 sec</span></div>
+    <div class="backoff-step"><span class="backoff-n">3</span><span class="backoff-t">2 min</span></div>
+    <div class="backoff-step"><span class="backoff-n">4</span><span class="backoff-t">10 min</span></div>
+  </div>
+  <p class="footnote">Illustrative retry intervals — not universal values.</p>
+  <div class="pill-row delay-2">
+    <span class="pill pill-2">EXPONENTIAL BACKOFF</span>
+    <span class="pill-plus">+</span>
+    <span class="pill pill-3">JITTER</span>
+  </div>
+</section>
+
+<!-- ============ 12 CIRCUIT BREAKER ============ -->
+<section class="scene" data-title="Circuit Breaker" id="s12">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 12 / 20</span>
+    <h2>Circuit Breaker</h2>
+    <p class="scene-desc">A failing SMTP trips the breaker open — sends stop entirely until the dependency proves it has recovered.</p>
+  </div>
+  <div class="scene-split">
+    <div class="diagram diagram-vertical diagram-compact">
+      <div class="node node--sm node--fail"><span class="label">SMTP</span></div>
+      <div class="connector-v sm connector-fail"><span class="xbadge"><svg class="icon"><use href="#i-x"/></svg></span></div>
+      <div class="node node--sm node--purple"><svg class="icon"><use href="#i-shield"/></svg><span class="label">Circuit Breaker</span></div>
+      <div class="connector-v sm"><span class="pulse pulse-purple"></span></div>
+      <div class="status-tag status-tag--open">OPEN STATE</div>
+      <div class="connector-v sm"></div>
+      <div class="node node--sm node--fail"><span class="label">Stop sending requests</span></div>
+    </div>
+    <div class="breaker-cycle">
+      <div class="breaker-state breaker-open">OPEN</div>
+      <div class="breaker-arrow">↓</div>
+      <div class="breaker-state breaker-half">HALF-OPEN</div>
+      <div class="breaker-arrow">↓</div>
+      <div class="breaker-note">Test SMTP</div>
+      <div class="breaker-arrow">↓</div>
+      <div class="breaker-note">Healthy?</div>
+      <div class="breaker-arrow">↓</div>
+      <div class="breaker-state breaker-closed">CLOSED</div>
+    </div>
+  </div>
+  <p class="footnote">This demonstrates thinking about cascading failures — not just retries.</p>
+</section>
+
+<!-- ============ 13 SMTP HA ============ -->
+<section class="scene" data-title="SMTP High Availability" id="s13">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 13 / 20</span>
+    <h2>SMTP High Availability</h2>
+    <p class="scene-desc">A load balancer sits in front of two SMTP nodes. If one fails, traffic simply shifts to the other.</p>
+  </div>
+  <div class="ha-diagram">
+    <div class="node node--sm"><svg class="icon"><use href="#i-worker"/></svg><span class="label">Email Worker</span></div>
+    <div class="connector-v sm"><span class="pulse"></span></div>
+    <div class="node node--sm node--purple"><svg class="icon"><use href="#i-balancer"/></svg><span class="label">Load Balancer</span></div>
+    <div class="ha-branch">
+      <div class="ha-line">
+        <div class="connector-v sm"><span class="pulse"></span></div>
+        <div class="node node--sm node--fail" id="smtp01"><span class="label">SMTP-01</span></div>
+      </div>
+      <div class="ha-line">
+        <div class="connector-v sm"><span class="pulse"></span></div>
+        <div class="node node--sm node--ok"><span class="label">SMTP-02</span></div>
+      </div>
+    </div>
+    <div class="connector-v sm"><span class="pulse pulse-ok"></span></div>
+    <div class="status-banner status-ok delay-3">Email Worker → Load Balancer → SMTP-02 → Email <svg class="icon icon-sm"><use href="#i-check"/></svg></div>
+  </div>
+</section>
+
+<!-- ============ 14 SECONDARY PROVIDER ============ -->
+<section class="scene" data-title="Secondary Email Provider" id="s14">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 14 / 20</span>
+    <h2>Secondary Email Provider</h2>
+    <p class="scene-desc">When primary SMTP is exhausted, the circuit breaker can route to a fallback provider instead.</p>
+  </div>
+  <div class="diagram diagram-vertical diagram-compact">
+    <div class="node node--sm"><svg class="icon"><use href="#i-worker"/></svg><span class="label">Email Worker</span></div>
+    <div class="connector-v sm"><span class="pulse"></span></div>
+    <div class="node node--sm node--purple"><svg class="icon"><use href="#i-shield"/></svg><span class="label">Circuit Breaker</span></div>
+  </div>
+  <div class="ha-branch ha-branch--wide">
+    <div class="ha-line">
+      <div class="connector-v sm"><span class="pulse"></span></div>
+      <div class="node node--sm node--fail"><span class="label">Primary SMTP</span></div>
+      <div class="connector-v sm connector-fail"><span class="xbadge"><svg class="icon"><use href="#i-x"/></svg></span></div>
+      <div class="node node--sm"><span class="label">Email</span></div>
+    </div>
+    <div class="ha-line">
+      <div class="connector-v sm"><span class="pulse pulse-ok"></span></div>
+      <div class="node node--sm node--ok"><svg class="icon"><use href="#i-cloud"/></svg><span class="label">Secondary Provider</span></div>
+      <div class="connector-v sm"><span class="pulse pulse-ok"></span></div>
+      <div class="node node--sm node--ok"><span class="label">Email <svg class="icon icon-sm"><use href="#i-check"/></svg></span></div>
+    </div>
+  </div>
+  <p class="footnote delay-3">Fallback usage should follow the organization's delivery policy and provider capabilities — don't blindly duplicate sends.</p>
+</section>
+
+<!-- ============ 15 DEAD LETTER QUEUE ============ -->
+<section class="scene" data-title="Dead Letter Queue" id="s15">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 15 / 20</span>
+    <h2>Dead Letter Queue</h2>
+    <p class="scene-desc">If every retry is exhausted, the message moves out of the pipeline and into a holding queue for review.</p>
+  </div>
+  <div class="scene-split">
+    <div class="diagram diagram-vertical diagram-compact">
+      <div class="node node--sm"><svg class="icon"><use href="#i-worker"/></svg><span class="label">Email Worker</span></div>
+      <div class="connector-v sm"><span class="connector-tag">retry ×3</span><span class="pulse"></span></div>
+      <div class="node node--sm node--warn"><span class="label">MAX RETRIES</span></div>
+      <div class="connector-v sm"><span class="pulse pulse-purple"></span></div>
+      <div class="node node--sm node--purple"><span class="label">DLQ</span></div>
+    </div>
+    <div class="dlq-card">
+      <div class="dlq-title">DEAD LETTER QUEUE</div>
+      <div class="dlq-row"><span>Event ID</span><span class="dlq-val">evt_8841a2</span></div>
+      <div class="dlq-row"><span>Failure reason</span><span class="dlq-val">smtp_unreachable</span></div>
+      <div class="dlq-row"><span>Attempt count</span><span class="dlq-val">4</span></div>
+      <div class="dlq-row"><span>Timestamp</span><span class="dlq-val">2026-08-23T09:14Z</span></div>
+    </div>
+  </div>
+  <div class="cascade delay-3">
+    <span class="cascade-item">DLQ</span>
+    <span class="cascade-arrow">↓</span>
+    <span class="cascade-item cascade-warn"><svg class="icon icon-sm"><use href="#i-bell"/></svg> Alert</span>
+    <span class="cascade-arrow">↓</span>
+    <span class="cascade-item">Engineer Investigates</span>
+  </div>
+  <p class="footnote">The actual OTP value is never stored in the DLQ.</p>
+</section>
+
+<!-- ============ 16 OBSERVABILITY ============ -->
+<section class="scene" data-title="Observability" id="s16">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 16 / 20</span>
+    <h2>Observability</h2>
+    <p class="scene-desc">Every stage of the pipeline reports into a single monitoring surface.</p>
+  </div>
+  <div class="dashboard">
+    <div class="dashboard-title">MFA DELIVERY MONITORING <span class="live-dot"></span></div>
+    <div class="dashboard-grid">
+      <div class="metric"><span class="metric-label">OTP Requests / min</span><span class="metric-val" data-count="2450">0</span></div>
+      <div class="metric"><span class="metric-label">Email Queue Depth</span><span class="metric-val" data-count="1284">0</span></div>
+      <div class="metric"><span class="metric-label">SMTP Success Rate</span><span class="metric-val" data-count="98.7" data-suffix="%">0%</span></div>
+      <div class="metric"><span class="metric-label">Retry Count</span><span class="metric-val" data-count="312">0</span></div>
+      <div class="metric metric--warn"><span class="metric-label">DLQ Messages</span><span class="metric-val" data-count="14">0</span></div>
+      <div class="metric"><span class="metric-label">Delivery Latency</span><span class="metric-val" data-count="2.1" data-suffix="s">0s</span></div>
+    </div>
+    <p class="footnote footnote--tight">Illustrative demo values.</p>
+  </div>
+  <div class="cascade delay-3">
+    <span class="cascade-item"><svg class="icon icon-sm"><use href="#i-chart"/></svg> Metrics</span>
+    <span class="cascade-arrow">↓</span>
+    <span class="cascade-item">Logs</span>
+    <span class="cascade-arrow">↓</span>
+    <span class="cascade-item">Traces</span>
+    <span class="cascade-arrow">↓</span>
+    <span class="cascade-item cascade-warn"><svg class="icon icon-sm"><use href="#i-bell"/></svg> Alerts</span>
+  </div>
+</section>
+
+<!-- ============ 17 TRACE ============ -->
+<section class="scene" data-title="Trace One OTP End-to-End" id="s17">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 17 / 20</span>
+    <h2>Trace One OTP End-to-End</h2>
+    <p class="scene-desc">A single correlation ID follows the request through every hop in the pipeline.</p>
+  </div>
+  <div class="trace-list">
+    <div class="trace-row"><span class="trace-idx">Request ID</span><span class="trace-name">req_5f2a9c</span><span class="trace-status ok">✓</span></div>
+    <div class="trace-row"><span class="trace-idx">01</span><span class="trace-name">Auth API</span><span class="trace-status ok">✓</span></div>
+    <div class="trace-row"><span class="trace-idx">02</span><span class="trace-name">OTP Generated</span><span class="trace-status ok">✓</span></div>
+    <div class="trace-row"><span class="trace-idx">03</span><span class="trace-name">Outbox Event</span><span class="trace-status ok">✓</span></div>
+    <div class="trace-row"><span class="trace-idx">04</span><span class="trace-name">Message Queue</span><span class="trace-status ok">✓</span></div>
+    <div class="trace-row"><span class="trace-idx">05</span><span class="trace-name">Email Worker</span><span class="trace-status ok">✓</span></div>
+    <div class="trace-row"><span class="trace-idx">06</span><span class="trace-name">SMTP</span><span class="trace-status ok">✓</span></div>
+    <div class="trace-row"><span class="trace-idx">07</span><span class="trace-name">Email Provider</span><span class="trace-status ok">✓</span></div>
+    <div class="trace-row"><span class="trace-idx">08</span><span class="trace-name">User</span><span class="trace-status ok">✓</span></div>
+  </div>
+  <p class="footnote">Distributed tracing via correlation IDs — every hop is accounted for.</p>
+</section>
+
+<!-- ============ 18 SECURITY ============ -->
+<section class="scene" data-title="Security Layer" id="s18">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 18 / 20</span>
+    <h2>Security Layer</h2>
+    <p class="scene-desc">Because this is MFA, the OTP itself carries its own set of guarantees — and email is one option among several.</p>
+  </div>
+  <div class="scene-split">
+    <ul class="security-list">
+      <li><svg class="icon"><use href="#i-key"/></svg>Short TTL</li>
+      <li><svg class="icon"><use href="#i-key"/></svg>Single use</li>
+      <li><svg class="icon"><use href="#i-key"/></svg>Attempt limit</li>
+      <li><svg class="icon"><use href="#i-key"/></svg>Stored securely</li>
+      <li><svg class="icon"><use href="#i-key"/></svg>Never log OTP</li>
+      <li><svg class="icon"><use href="#i-key"/></svg>Rate limited</li>
+    </ul>
+    <div class="mfa-cards">
+      <div class="mfa-card mfa-card--strong">TOTP</div>
+      <div class="mfa-card mfa-card--strong">Passkeys</div>
+      <div class="mfa-card mfa-card--weak">Email OTP <span>recovery-oriented, weaker</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 19 BEFORE / AFTER ============ -->
+<section class="scene" data-title="Before vs After" id="s19">
+  <div class="scene-head">
+    <span class="eyebrow">SCENE 19 / 20</span>
+    <h2>Before vs After</h2>
+  </div>
+  <div class="ba-grid">
+    <div class="ba-col ba-before">
+      <div class="ba-label ba-label--fail">BEFORE</div>
+      <div class="diagram diagram-vertical diagram-compact">
+        <div class="node node--sm"><span class="label">User</span></div>
+        <div class="connector-v sm"><span class="pulse"></span></div>
+        <div class="node node--sm"><span class="label">Auth API</span></div>
+        <div class="connector-v sm connector-fail"><span class="xbadge"><svg class="icon"><use href="#i-x"/></svg></span></div>
+        <div class="node node--sm node--fail"><span class="label">SMTP</span></div>
+        <div class="connector-v sm connector-fail"></div>
+        <div class="node node--sm node--fail"><span class="label">MFA FAILURE</span></div>
+      </div>
+    </div>
+    <div class="ba-col ba-after">
+      <div class="ba-label ba-label--ok">AFTER</div>
+      <div class="diagram diagram-vertical diagram-compact">
+        <div class="node node--sm"><span class="label">User</span></div>
+        <div class="connector-v sm"><span class="pulse"></span></div>
+        <div class="node node--sm"><span class="label">Auth API</span></div>
+        <div class="connector-v sm"><span class="pulse"></span></div>
+        <div class="node node--sm"><span class="label">OTP Store</span></div>
+        <div class="connector-v sm"><span class="pulse pulse-purple"></span></div>
+        <div class="node node--sm node--purple"><span class="label">Outbox</span></div>
+        <div class="connector-v sm"><span class="pulse pulse-purple"></span></div>
+        <div class="node node--sm node--purple"><span class="label">Message Queue</span></div>
+        <div class="connector-v sm"><span class="pulse"></span></div>
+        <div class="node node--sm"><span class="label">Email Worker</span></div>
+        <div class="connector-v sm"><span class="pulse"></span></div>
+        <div class="node node--sm node--purple"><span class="label">Circuit Breaker</span></div>
+        <div class="connector-v sm"><span class="pulse pulse-ok"></span></div>
+        <div class="node node--sm node--ok"><span class="label">Primary SMTP</span><span class="sub">SMTP-01 · SMTP-02</span></div>
+        <div class="connector-v sm"><span class="connector-tag">if unavailable</span><span class="pulse pulse-ok"></span></div>
+        <div class="node node--sm node--ok"><span class="label">Secondary Provider</span></div>
+        <div class="connector-v sm"><span class="pulse pulse-ok"></span></div>
+        <div class="node node--sm node--ok"><span class="label">Email <svg class="icon icon-sm"><use href="#i-check"/></svg></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 20 FINAL ============ -->
+<section class="scene scene-final" data-title="Incident Resolved" id="s20">
+  <div class="final-content">
+    <div class="final-resolved">INCIDENT RESOLVED</div>
+    <div class="final-sub">BUT THE REAL FIX IS:</div>
+    <p class="final-line">Don't just restore the service.</p>
+    <ul class="final-checklist">
+      <li><svg class="icon"><use href="#i-check"/></svg>Remove the single point of failure</li>
+      <li><svg class="icon"><use href="#i-check"/></svg>Isolate dependencies</li>
+      <li><svg class="icon"><use href="#i-check"/></svg>Make delivery asynchronous</li>
+      <li><svg class="icon"><use href="#i-check"/></svg>Add controlled retries</li>
+      <li><svg class="icon"><use href="#i-check"/></svg>Add failover</li>
+      <li><svg class="icon"><use href="#i-check"/></svg>Add observability</li>
+    </ul>
+    <div class="final-arrow">↓</div>
+    <div class="final-blast">REDUCE THE BLAST RADIUS</div>
+  </div>
+</section>
+
+</main>
+
+<style>
+/* ============ RESET & BASE ============ */
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#070b12;
+  --bg-panel:#0d1420;
+  --bg-panel-2:#101a29;
+  --border:#1c2836;
+  --border-soft:#141d2a;
+  --text:#e8edf5;
+  --text-dim:#8a97ab;
+  --text-faint:#4d5a6e;
+  --blue:#4f9dff;
+  --green:#33d489;
+  --red:#ff5470;
+  --amber:#ffb648;
+  --purple:#b18aff;
+  --cyan:#4be3d0;
+  --font-mono:'IBM Plex Mono',monospace;
+  --font-body:'Inter',sans-serif;
+}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  overflow-x:hidden;
+}
+.icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.icon-lg{width:32px;height:32px;}
+.icon-sm{width:14px;height:14px;}
+
+/* background grid texture for hero */
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(to right, rgba(79,157,255,0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(79,157,255,0.06) 1px, transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at center, black 0%, transparent 75%);
+}
+
+/* ============ TOP BAR ============ */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(7,11,18,0.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--border-soft);}
+.topbar-inner{display:flex;justify-content:space-between;align-items:center;padding:14px 28px 14px 76px;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;color:var(--text-dim);}
+.topbar-title{color:var(--text);font-weight:600;}
+.topbar-count{color:var(--text-faint);}
+.topbar-count #sceneNow{color:var(--blue);}
+.topbar-progress{height:2px;background:var(--border-soft);}
+.topbar-progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--purple));transition:width .25s ease;}
+
+/* ============ SIDE RAIL ============ */
+.rail{position:fixed;left:0;top:0;bottom:0;width:52px;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
+.rail-dot{width:7px;height:7px;border-radius:50%;background:var(--border);cursor:pointer;transition:all .25s ease;position:relative;}
+.rail-dot:hover{background:var(--text-dim);}
+.rail-dot.active{background:var(--blue);box-shadow:0 0 10px rgba(79,157,255,.7);transform:scale(1.4);}
+.rail-dot .rail-tip{position:absolute;left:16px;top:50%;transform:translateY(-50%);white-space:nowrap;font-family:var(--font-mono);font-size:.68rem;color:var(--text-dim);opacity:0;pointer-events:none;transition:opacity .15s ease;background:var(--bg-panel);padding:3px 8px;border:1px solid var(--border);border-radius:4px;}
+.rail-dot:hover .rail-tip{opacity:1;}
+
+/* ============ SCENE BASE ============ */
+main{width:100%;}
+.scene{
+  min-height:100vh;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:120px 24px 90px 90px;
+  position:relative;
+  border-bottom:1px solid var(--border-soft);
+}
+.scene-head{max-width:720px;text-align:center;margin-bottom:48px;}
+.eyebrow{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.16em;color:var(--blue);display:block;margin-bottom:14px;opacity:0;transform:translateY(8px);transition:all .6s ease;}
+.scene-head h2{font-family:var(--font-mono);font-size:clamp(1.6rem,3.4vw,2.4rem);font-weight:700;letter-spacing:-.01em;margin-bottom:14px;opacity:0;transform:translateY(10px);transition:all .6s ease .05s;}
+.scene-desc{color:var(--text-dim);font-size:1.02rem;line-height:1.6;opacity:0;transform:translateY(10px);transition:all .6s ease .1s;}
+.scene.active .eyebrow,.scene.active .scene-head h2,.scene.active .scene-desc{opacity:1;transform:translateY(0);}
+
+/* ============ HERO ============ */
+.hero{padding-left:24px;justify-content:center;}
+.hero-content{position:relative;z-index:2;max-width:800px;text-align:center;}
+.hero-tag{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.14em;color:var(--red);display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,84,112,.35);background:rgba(255,84,112,.06);padding:6px 14px;border-radius:100px;margin-bottom:28px;}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;}
+.dot-fail{background:var(--red);box-shadow:0 0 8px var(--red);animation:blink 1.6s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.25;}}
+.hero h1{font-family:var(--font-mono);font-weight:700;font-size:clamp(2.1rem,5.6vw,4rem);line-height:1.15;letter-spacing:-.02em;margin-bottom:24px;}
+.accent-fail{color:var(--red);}
+.hero-sub{color:var(--text-dim);font-size:1.08rem;line-height:1.7;max-width:620px;margin:0 auto 40px;}
+.hero-scroll{font-family:var(--font-mono);font-size:.78rem;color:var(--text-faint);letter-spacing:.1em;}
+.chev{display:inline-block;animation:bob 1.8s infinite;}
+@keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(5px);}}
+.hero-trace{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:0;margin-top:64px;flex-wrap:wrap;}
+
+/* ============ NODES ============ */
+.node{
+  background:var(--bg-panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:16px 22px;
+  min-width:170px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  text-align:center;
+  color:var(--text);
+  transition:border-color .3s ease, box-shadow .3s ease, transform .3s ease;
+  opacity:0;transform:scale(.92);
+}
+.scene.active .node{opacity:1;transform:scale(1);}
+.node .label{font-family:var(--font-mono);font-size:.82rem;font-weight:600;letter-spacing:.01em;}
+.node .sub{font-family:var(--font-mono);font-size:.65rem;color:var(--text-faint);}
+.node--sm{min-width:130px;padding:11px 16px;border-radius:9px;}
+.node--sm .label{font-size:.72rem;}
+.node--accent{border-color:rgba(79,157,255,.5);box-shadow:0 0 22px rgba(79,157,255,.12);color:var(--blue);}
+.node--ok{border-color:rgba(51,212,137,.55);box-shadow:0 0 22px rgba(51,212,137,.14);color:var(--green);}
+.node--purple{border-color:rgba(177,138,255,.55);box-shadow:0 0 22px rgba(177,138,255,.14);color:var(--purple);}
+.node--warn{border-color:rgba(255,182,72,.55);box-shadow:0 0 22px rgba(255,182,72,.14);color:var(--amber);}
+.node--fail{border-color:rgba(255,84,112,.6);box-shadow:0 0 22px rgba(255,84,112,.18);color:var(--red);}
+.node--fail .label{color:var(--red);}
+.shake{animation:shake 3.5s ease-in-out infinite;}
+@keyframes shake{0%,92%,100%{transform:translateX(0);}93%{transform:translateX(-3px);}94%{transform:translateX(3px);}95%{transform:translateX(-2px);}96%{transform:translateX(2px);}97%{transform:translateX(0);}}
+
+/* ============ DIAGRAMS / CONNECTORS ============ */
+.diagram{display:flex;align-items:center;justify-content:center;}
+.diagram-vertical{flex-direction:column;}
+.diagram-compact .node{padding:10px 16px;min-width:150px;}
+
+.connector-v{position:relative;width:2px;height:42px;background:linear-gradient(var(--border),var(--border));margin:2px auto;}
+.connector-v.sm{height:30px;}
+.connector-v .pulse{position:absolute;left:50%;top:0;width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 10px var(--blue);transform:translateX(-50%);opacity:0;}
+.scene.active .connector-v .pulse{animation:flowDown 2s linear infinite;}
+@keyframes flowDown{0%{top:0%;opacity:0;}8%{opacity:1;}92%{opacity:1;}100%{top:100%;opacity:0;}}
+.pulse-purple{background:var(--purple)!important;box-shadow:0 0 10px var(--purple)!important;}
+.pulse-ok{background:var(--green)!important;box-shadow:0 0 10px var(--green)!important;}
+
+.connector-fail{background:linear-gradient(rgba(255,84,112,.5),rgba(255,84,112,.5));}
+.connector-fail .xbadge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:var(--bg);border:1.5px solid var(--red);color:var(--red);display:flex;align-items:center;justify-content:center;opacity:0;}
+.connector-fail .xbadge svg{width:12px;height:12px;}
+.scene.active .connector-fail .xbadge{opacity:1;animation:popIn .4s ease .3s backwards;}
+@keyframes popIn{from{transform:translate(-50%,-50%) scale(0);}to{transform:translate(-50%,-50%) scale(1);}}
+
+.connector-tag{position:absolute;left:calc(50% + 14px);top:50%;transform:translateY(-50%);white-space:nowrap;font-family:var(--font-mono);font-size:.64rem;color:var(--text-faint);background:var(--bg);padding:1px 6px;}
+
+.connector-h{position:relative;height:2px;width:52px;background:var(--border);}
+.connector-h .pulse{position:absolute;top:50%;left:0;width:6px;height:6px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px var(--blue);transform:translateY(-50%);opacity:0;}
+.scene.active .connector-h .pulse,.hero .connector-h .pulse{animation:flowRight 2s linear infinite;opacity:1;}
+@keyframes flowRight{0%{left:0%;opacity:0;}8%{opacity:1;}92%{opacity:1;}100%{left:100%;opacity:0;}}
+.connector-h.connector-fail{background:rgba(255,84,112,.5);}
+.connector-h.connector-fail .xbadge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:var(--bg);border:1.5px solid var(--red);color:var(--red);display:flex;align-items:center;justify-content:center;}
+.connector-h.connector-fail .xbadge svg{width:11px;height:11px;}
+.hero-trace .node{opacity:1;transform:scale(1);}
+
+/* ============ SCENE SPLIT LAYOUT ============ */
+.scene-split{display:flex;gap:64px;align-items:center;justify-content:center;flex-wrap:wrap;}
+
+/* ============ STATUS BANNERS ============ */
+.status-banner{margin-top:26px;font-family:var(--font-mono);font-size:.85rem;padding:12px 22px;border-radius:10px;display:flex;align-items:center;gap:8px;opacity:0;transform:translateY(8px);transition:all .5s ease;}
+.scene.active .status-banner{opacity:1;transform:translateY(0);}
+.status-fail{background:rgba(255,84,112,.08);border:1px solid rgba(255,84,112,.35);color:var(--red);}
+.status-ok{background:rgba(51,212,137,.08);border:1px solid rgba(51,212,137,.35);color:var(--green);}
+.status-banner strong{color:inherit;}
+.arrow-down{display:block;margin:2px 0;color:var(--text-faint);}
+
+.status-tag{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.1em;padding:5px 12px;border-radius:100px;margin:0 auto;text-align:center;}
+.status-tag--open{background:rgba(255,84,112,.1);color:var(--red);border:1px solid rgba(255,84,112,.4);}
+
+/* ============ STEP LIST ============ */
+.step-list{list-style:none;display:flex;flex-direction:column;gap:14px;}
+.step-list li{font-family:var(--font-mono);font-size:.92rem;display:flex;align-items:center;gap:14px;color:var(--text-dim);opacity:0;transform:translateX(10px);transition:all .5s ease;}
+.scene.active .step-list li{opacity:1;transform:translateX(0);}
+.scene.active .step-list li:nth-child(1){transition-delay:.1s;}
+.scene.active .step-list li:nth-child(2){transition-delay:.25s;}
+.scene.active .step-list li:nth-child(3){transition-delay:.4s;}
+.scene.active .step-list li:nth-child(4){transition-delay:.55s;}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--bg-panel);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.72rem;color:var(--blue);flex-shrink:0;}
+
+/* ============ BADGES ============ */
+.badge-row{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap;justify-content:center;}
+.badge{font-family:var(--font-mono);font-size:.78rem;padding:9px 16px;border-radius:8px;display:flex;align-items:center;gap:8px;background:rgba(51,212,137,.08);border:1px solid rgba(51,212,137,.35);color:var(--green);opacity:0;transform:translateY(8px);transition:all .5s ease;}
+.scene.active .badge{opacity:1;transform:translateY(0);}
+.badge svg{width:14px;height:14px;}
+
+/* ============ TERMINAL ============ */
+.terminal-block{margin-top:32px;background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;padding:18px 22px;font-family:var(--font-mono);font-size:.8rem;min-width:320px;opacity:0;transform:translateY(10px);transition:all .6s ease .2s;}
+.scene.active .terminal-block{opacity:1;transform:translateY(0);}
+.terminal-title{display:flex;align-items:center;gap:8px;color:var(--text-faint);margin-bottom:12px;font-size:.7rem;letter-spacing:.08em;}
+.terminal-title svg{width:14px;height:14px;}
+.terminal-line{color:var(--text-dim);padding:3px 0;}
+.terminal-line .prompt{color:var(--red);margin-right:8px;}
+.terminal-line--result{margin-top:8px;padding-top:10px;border-top:1px solid var(--border-soft);color:var(--text);}
+.terminal-block--tall{min-width:300px;}
+
+/* ============ CARD GRID (impact) ============ */
+.card-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:920px;width:100%;}
+.impact-card{background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;padding:26px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--text-dim);opacity:0;transform:translateY(14px);transition:all .5s ease;}
+.scene.active .impact-card{opacity:1;transform:translateY(0);}
+.scene.active .impact-card:nth-child(1){transition-delay:.05s;}
+.scene.active .impact-card:nth-child(2){transition-delay:.18s;}
+.scene.active .impact-card:nth-child(3){transition-delay:.31s;}
+.scene.active .impact-card:nth-child(4){transition-delay:.44s;}
+.impact-card svg{color:var(--red);}
+.impact-card h3{font-family:var(--font-mono);font-size:.9rem;color:var(--text);}
+.impact-card p{font-size:.82rem;}
+.impact-card--warn svg{color:var(--amber);}
+
+/* ============ CASCADE ============ */
+.cascade{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:36px;}
+.cascade-item{font-family:var(--font-mono);font-size:.85rem;padding:9px 20px;border-radius:8px;background:var(--bg-panel);border:1px solid var(--border);color:var(--text-dim);}
+.cascade-fail{border-color:rgba(255,84,112,.4);color:var(--red);}
+.cascade-warn{border-color:rgba(255,182,72,.4);color:var(--amber);}
+.cascade-ok{border-color:rgba(51,212,137,.4);color:var(--green);}
+.cascade-arrow{color:var(--text-faint);font-size:.9rem;}
+.delay-1{transition-delay:.15s;}
+.delay-2{transition-delay:.3s;}
+.delay-3{transition-delay:.45s;}
+
+/* ============ PILL ROW ============ */
+.pill-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:36px;}
+.pill{font-family:var(--font-mono);font-size:.82rem;font-weight:600;padding:12px 22px;border-radius:100px;letter-spacing:.04em;opacity:0;transform:translateY(10px);transition:all .5s ease;}
+.scene.active .pill{opacity:1;transform:translateY(0);}
+.scene.active .pill-1{transition-delay:.05s;}
+.scene.active .pill-2{transition-delay:.2s;}
+.scene.active .pill-3{transition-delay:.35s;}
+.pill-1{background:rgba(255,182,72,.1);border:1px solid rgba(255,182,72,.4);color:var(--amber);}
+.pill-2{background:rgba(177,138,255,.1);border:1px solid rgba(177,138,255,.4);color:var(--purple);}
+.pill-3{background:rgba(79,157,255,.1);border:1px solid rgba(79,157,255,.4);color:var(--blue);}
+.pill-plus{color:var(--text-faint);font-family:var(--font-mono);}
+
+/* ============ KEY STATEMENT ============ */
+.key-statement{font-family:var(--font-mono);font-size:1.15rem;text-align:center;color:var(--text);max-width:600px;padding:22px 32px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-top:20px;opacity:0;transform:translateY(10px);transition:all .6s ease;}
+.scene.active .key-statement{opacity:1;transform:translateY(0);}
+
+/* ============ PROBLEM BOX ============ */
+.problem-box{margin-top:32px;text-align:center;opacity:0;transform:translateY(10px);transition:all .6s ease;}
+.scene.active .problem-box{opacity:1;transform:translateY(0);}
+.problem-label{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.16em;color:var(--red);display:block;margin-bottom:12px;}
+.problem-items{display:flex;align-items:center;gap:16px;justify-content:center;font-family:var(--font-mono);font-size:.95rem;color:var(--text);flex-wrap:wrap;}
+
+/* ============ SIDE FLOW / MINI CHAIN ============ */
+.side-flow{display:flex;flex-direction:column;align-items:center;gap:22px;}
+.mini-chain{display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--font-mono);font-size:.78rem;color:var(--text-dim);opacity:0;transform:translateY(8px);transition:all .6s ease;}
+.scene.active .mini-chain{opacity:1;transform:translateY(0);}
+.mini-arrow{color:var(--text-faint);}
+
+/* ============ QUEUE PANEL ============ */
+.queue-panel{display:flex;flex-direction:column;align-items:center;}
+.queue-label{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.14em;color:var(--purple);margin-bottom:16px;}
+.queue-boxes{display:flex;gap:12px;margin-bottom:8px;}
+.queue-box{width:66px;height:52px;border-radius:8px;background:rgba(177,138,255,.08);border:1px solid rgba(177,138,255,.4);color:var(--purple);font-family:var(--font-mono);font-size:.75rem;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(10px);transition:all .5s ease;}
+.scene.active .queue-box{opacity:1;transform:translateY(0);animation:float 3s ease-in-out infinite;}
+.scene.active .queue-box:nth-child(1){transition-delay:.05s;animation-delay:0s;}
+.scene.active .queue-box:nth-child(2){transition-delay:.15s;animation-delay:.3s;}
+.scene.active .queue-box:nth-child(3){transition-delay:.25s;animation-delay:.6s;}
+.scene.active .queue-box:nth-child(4){transition-delay:.35s;animation-delay:.9s;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+.quote-line{margin-top:32px;max-width:560px;text-align:center;font-style:italic;color:var(--text-dim);font-size:.98rem;line-height:1.7;border-left:2px solid var(--purple);padding-left:18px;text-align:left;opacity:0;transform:translateY(8px);transition:all .6s ease;}
+.scene.active .quote-line{opacity:1;transform:translateY(0);}
+
+/* ============ BACKOFF ============ */
+.backoff-row{display:flex;gap:22px;margin-bottom:8px;flex-wrap:wrap;justify-content:center;}
+.backoff-step{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;padding:20px 26px;opacity:0;transform:translateY(10px);transition:all .5s ease;}
+.scene.active .backoff-step{opacity:1;transform:translateY(0);}
+.scene.active .backoff-step:nth-child(1){transition-delay:.05s;}
+.scene.active .backoff-step:nth-child(2){transition-delay:.2s;}
+.scene.active .backoff-step:nth-child(3){transition-delay:.35s;}
+.scene.active .backoff-step:nth-child(4){transition-delay:.5s;}
+.backoff-n{width:30px;height:30px;border-radius:50%;background:rgba(79,157,255,.1);border:1px solid rgba(79,157,255,.4);color:var(--blue);font-family:var(--font-mono);font-size:.8rem;display:flex;align-items:center;justify-content:center;}
+.backoff-t{font-family:var(--font-mono);font-size:.85rem;color:var(--text);}
+.footnote{font-size:.78rem;color:var(--text-faint);text-align:center;margin-bottom:28px;font-style:italic;}
+.footnote--tight{margin-bottom:0;margin-top:10px;}
+
+/* ============ CIRCUIT BREAKER CYCLE ============ */
+.breaker-cycle{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.breaker-state{font-family:var(--font-mono);font-size:.85rem;font-weight:700;padding:10px 26px;border-radius:100px;opacity:0;transform:translateY(8px);transition:all .5s ease;}
+.scene.active .breaker-state,.scene.active .breaker-note,.scene.active .breaker-arrow{opacity:1;transform:translateY(0);}
+.breaker-open{background:rgba(255,84,112,.1);border:1px solid rgba(255,84,112,.4);color:var(--red);}
+.breaker-half{background:rgba(255,182,72,.1);border:1px solid rgba(255,182,72,.4);color:var(--amber);}
+.breaker-closed{background:rgba(51,212,137,.1);border:1px solid rgba(51,212,137,.4);color:var(--green);}
+.breaker-note{font-family:var(--font-mono);font-size:.78rem;color:var(--text-dim);opacity:0;transform:translateY(8px);transition:all .5s ease;}
+.breaker-arrow{color:var(--text-faint);opacity:0;transform:translateY(8px);transition:all .5s ease;}
+
+/* ============ HA DIAGRAM ============ */
+.ha-diagram{display:flex;flex-direction:column;align-items:center;}
+.ha-branch{display:flex;gap:60px;margin:4px 0;}
+.ha-branch--wide{gap:80px;margin-top:6px;}
+.ha-line{display:flex;flex-direction:column;align-items:center;}
+
+/* ============ DLQ CARD ============ */
+.dlq-card{background:var(--bg-panel);border:1px solid rgba(177,138,255,.35);border-radius:12px;padding:20px 26px;min-width:280px;opacity:0;transform:translateY(10px);transition:all .6s ease .2s;}
+.scene.active .dlq-card{opacity:1;transform:translateY(0);}
+.dlq-title{font-family:var(--font-mono);font-size:.75rem;letter-spacing:.1em;color:var(--purple);border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:12px;}
+.dlq-row{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:.78rem;color:var(--text-dim);padding:5px 0;}
+.dlq-val{color:var(--text);}
+
+/* ============ DASHBOARD ============ */
+.dashboard{background:var(--bg-panel);border:1px solid var(--border);border-radius:14px;padding:28px 32px;max-width:640px;width:100%;opacity:0;transform:translateY(12px);transition:all .6s ease;}
+.scene.active .dashboard{opacity:1;transform:translateY(0);}
+.dashboard-title{font-family:var(--font-mono);font-size:.85rem;letter-spacing:.1em;color:var(--text);display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:18px;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 1.6s infinite;}
+.dashboard-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+.metric{display:flex;flex-direction:column;gap:4px;}
+.metric-label{font-size:.68rem;color:var(--text-faint);font-family:var(--font-mono);}
+.metric-val{font-family:var(--font-mono);font-size:1.3rem;font-weight:700;color:var(--green);}
+.metric--warn .metric-val{color:var(--amber);}
+
+/* ============ TRACE LIST ============ */
+.trace-list{display:flex;flex-direction:column;width:100%;max-width:420px;border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.trace-row{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--border-soft);font-family:var(--font-mono);font-size:.82rem;opacity:0;transform:translateX(-10px);transition:all .4s ease;}
+.trace-row:last-child{border-bottom:none;}
+.scene.active .trace-row{opacity:1;transform:translateX(0);}
+.scene.active .trace-row:nth-child(1){transition-delay:.03s;}
+.scene.active .trace-row:nth-child(2){transition-delay:.11s;}
+.scene.active .trace-row:nth-child(3){transition-delay:.19s;}
+.scene.active .trace-row:nth-child(4){transition-delay:.27s;}
+.scene.active .trace-row:nth-child(5){transition-delay:.35s;}
+.scene.active .trace-row:nth-child(6){transition-delay:.43s;}
+.scene.active .trace-row:nth-child(7){transition-delay:.51s;}
+.scene.active .trace-row:nth-child(8){transition-delay:.59s;}
+.scene.active .trace-row:nth-child(9){transition-delay:.67s;}
+.trace-idx{color:var(--text-faint);width:76px;flex-shrink:0;}
+.trace-name{color:var(--text);flex:1;}
+.trace-status.ok{color:var(--green);}
+
+/* ============ SECURITY ============ */
+.security-list{list-style:none;display:flex;flex-direction:column;gap:12px;}
+.security-list li{display:flex;align-items:center;gap:12px;font-family:var(--font-mono);font-size:.88rem;color:var(--text-dim);opacity:0;transform:translateX(-8px);transition:all .4s ease;}
+.scene.active .security-list li{opacity:1;transform:translateX(0);}
+.security-list svg{color:var(--cyan);width:16px;height:16px;}
+.mfa-cards{display:flex;flex-direction:column;gap:12px;}
+.mfa-card{font-family:var(--font-mono);font-size:.9rem;font-weight:700;padding:16px 22px;border-radius:10px;min-width:200px;opacity:0;transform:translateY(8px);transition:all .5s ease;}
+.scene.active .mfa-card{opacity:1;transform:translateY(0);}
+.mfa-card--strong{background:rgba(51,212,137,.08);border:1px solid rgba(51,212,137,.35);color:var(--green);}
+.mfa-card--weak{background:rgba(255,182,72,.08);border:1px solid rgba(255,182,72,.35);color:var(--amber);display:flex;flex-direction:column;gap:4px;}
+.mfa-card--weak span{font-size:.68rem;font-weight:400;color:var(--text-dim);}
+
+/* ============ BEFORE / AFTER ============ */
+.ba-grid{display:flex;gap:70px;justify-content:center;align-items:flex-start;flex-wrap:wrap;}
+.ba-col{display:flex;flex-direction:column;align-items:center;}
+.ba-label{font-family:var(--font-mono);font-weight:700;font-size:.85rem;letter-spacing:.1em;padding:6px 18px;border-radius:100px;margin-bottom:24px;}
+.ba-label--fail{background:rgba(255,84,112,.1);color:var(--red);border:1px solid rgba(255,84,112,.4);}
+.ba-label--ok{background:rgba(51,212,137,.1);color:var(--green);border:1px solid rgba(51,212,137,.4);}
+
+/* ============ FINAL ============ */
+.scene-final{background:radial-gradient(ellipse at center, rgba(79,157,255,.06), transparent 70%);}
+.final-content{text-align:center;max-width:600px;}
+.final-resolved{font-family:var(--font-mono);font-size:clamp(1.4rem,3.4vw,2.1rem);font-weight:700;color:var(--green);letter-spacing:.06em;opacity:0;transform:translateY(10px);transition:all .6s ease;}
+.scene.active .final-resolved{opacity:1;transform:translateY(0);}
+.final-sub{font-family:var(--font-mono);font-size:.85rem;color:var(--text-faint);letter-spacing:.14em;margin:18px 0 26px;opacity:0;transform:translateY(10px);transition:all .6s ease .1s;}
+.scene.active .final-sub{opacity:1;transform:translateY(0);}
+.final-line{color:var(--text-dim);font-size:1rem;margin-bottom:24px;opacity:0;transform:translateY(10px);transition:all .6s ease .2s;}
+.scene.active .final-line{opacity:1;transform:translateY(0);}
+.final-checklist{list-style:none;display:inline-flex;flex-direction:column;gap:12px;text-align:left;margin-bottom:34px;}
+.final-checklist li{display:flex;align-items:center;gap:12px;font-family:var(--font-mono);font-size:.92rem;color:var(--text);opacity:0;transform:translateX(-10px);transition:all .4s ease;}
+.scene.active .final-checklist li{opacity:1;transform:translateX(0);}
+.scene.active .final-checklist li:nth-child(1){transition-delay:.3s;}
+.scene.active .final-checklist li:nth-child(2){transition-delay:.4s;}
+.scene.active .final-checklist li:nth-child(3){transition-delay:.5s;}
+.scene.active .final-checklist li:nth-child(4){transition-delay:.6s;}
+.scene.active .final-checklist li:nth-child(5){transition-delay:.7s;}
+.scene.active .final-checklist li:nth-child(6){transition-delay:.8s;}
+.final-checklist svg{color:var(--green);width:16px;height:16px;flex-shrink:0;}
+.final-arrow{font-size:1.4rem;color:var(--text-faint);margin-bottom:14px;opacity:0;transition:all .6s ease .9s;}
+.scene.active .final-arrow{opacity:1;}
+.final-blast{font-family:var(--font-mono);font-weight:700;font-size:clamp(1.3rem,3.6vw,2.2rem);color:var(--blue);letter-spacing:.04em;text-shadow:0 0 30px rgba(79,157,255,.4);opacity:0;transform:translateY(10px);transition:all .7s ease 1s;}
+.scene.active .final-blast{opacity:1;transform:translateY(0);}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:860px){
+  .rail{width:30px;}
+  .scene{padding-left:44px;}
+  .topbar-inner{padding-left:52px;}
+  .scene-split{flex-direction:column;gap:36px;}
+  .card-grid{grid-template-columns:1fr 1fr;}
+  .dashboard-grid{grid-template-columns:1fr 1fr;}
+  .ba-grid{flex-direction:column;align-items:center;gap:48px;}
+  .ha-branch,.ha-branch--wide{gap:26px;}
+  .hero-trace{transform:scale(.82);}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important;}
+}
+</style>
+
+<script>
+(function(){
+  const scenes = Array.from(document.querySelectorAll('.scene'));
+  const rail = document.getElementById('rail');
+  const sceneNow = document.getElementById('sceneNow');
+  const sceneTotal = document.getElementById('sceneTotal');
+  const progressBar = document.getElementById('progressBar');
+  sceneTotal.textContent = String(scenes.length - 1).padStart(2,'0');
+
+  // build rail dots
+  scenes.forEach((sc, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'rail-dot';
+    dot.dataset.index = i;
+    const tip = document.createElement('span');
+    tip.className = 'rail-tip';
+    tip.textContent = (i===0? 'Start' : String(i).padStart(2,'0')+' · ' + sc.dataset.title);
+    dot.appendChild(tip);
+    dot.addEventListener('click', () => sc.scrollIntoView({behavior:'smooth'}));
+    rail.appendChild(dot);
+  });
+  const dots = Array.from(rail.children);
+
+  function countUp(el){
+    if (el.dataset.done) return;
+    el.dataset.done = '1';
+    const target = parseFloat(el.dataset.count);
+    const suffix = el.dataset.suffix || '';
+    const isFloat = String(target).includes('.');
+    let start = 0;
+    const dur = 1200;
+    const t0 = performance.now();
+    function step(t){
+      const p = Math.min(1,(t-t0)/dur);
+      const eased = 1 - Math.pow(1-p, 3);
+      const val = target * eased;
+      el.textContent = (isFloat ? val.toFixed(1) : Math.round(val).toLocaleString()) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('active');
+        const idx = scenes.indexOf(entry.target);
+        sceneNow.textContent = String(idx).padStart(2,'0');
+        progressBar.style.width = (idx/(scenes.length-1)*100) + '%';
+        dots.forEach(d => d.classList.remove('active'));
+        if (dots[idx]) dots[idx].classList.add('active');
+        entry.target.querySelectorAll('.metric-val[data-count]').forEach(countUp);
+      }
+    });
+  }, {threshold:0.45});
+
+  scenes.forEach(sc => observer.observe(sc));
+})();
+</script>
+
+</body>
+</html>
