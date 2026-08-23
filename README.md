@@ -5,8 +5,7 @@
 ## Live Incident Flow
 
 **Interactive visualization:**  
-[https://YOUR-LINK-HERE](https://vaibhavpatil007.github.io/Production-Incident-MFA-OTP-Delivery-Failure/)
-
+https://vaibhavpatil007.github.io/Production-Incident-MFA-OTP-Delivery-Failure/
 ---
 
 ## Incident Overview
